@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
-	"regexp"
+	"math/rand"
 	"strings"
 	"sync"
 	"time"
@@ -33,28 +33,7 @@ type IRCManager struct {
 	stopCh     chan struct{}
 }
 
-var nickCleanRe = regexp.MustCompile(`[^a-zA-Z0-9_\-\[\]\\` + "`" + `^{}|]`)
 
-// sanitizeNick converts a game player name to a valid IRC nick.
-func sanitizeNick(name string) string {
-	nick := nickCleanRe.ReplaceAllString(name, "")
-	if len(nick) < 2 {
-		// Name was mostly special chars — generate from hash
-		var h uint32
-		for _, c := range name {
-			h = h*31 + uint32(c)
-		}
-		nick = fmt.Sprintf("sig%05x", h&0xFFFFF)
-	}
-	// IRC nicks must not start with a digit
-	if len(nick) > 0 && nick[0] >= '0' && nick[0] <= '9' {
-		nick = "_" + nick
-	}
-	if len(nick) > 18 {
-		nick = nick[:18]
-	}
-	return nick
-}
 
 // NewIRCManager creates a new bot manager.
 func NewIRCManager(cfg *Config) *IRCManager {
@@ -117,21 +96,15 @@ func (m *IRCManager) worker() {
 	}
 }
 
-// allocNick picks a unique IRC nick for a player name.
-func (m *IRCManager) allocNick(name string) string {
-	base := sanitizeNick(name)
-	nick := base
-
+// allocNick generates a unique "sig-NN" IRC nick.
+func (m *IRCManager) allocNick() string {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
-	for i := 1; ; i++ {
+	for {
+		nick := fmt.Sprintf("sig-%d", rand.Intn(90000)+10000)
 		if _, exists := m.nickUsers[strings.ToLower(nick)]; !exists {
 			return nick
-		}
-		nick = fmt.Sprintf("%s%d", base, i)
-		if len(nick) > 20 {
-			nick = fmt.Sprintf("s%d", i)
 		}
 	}
 }
@@ -144,7 +117,7 @@ func (m *IRCManager) spawnBot(p Player) {
 		return // already tracked
 	}
 
-	nick := m.allocNick(p.Name)
+	nick := m.allocNick()
 	realName := p.Name
 	if p.Clan != "" {
 		realName = "[" + p.Clan + "] " + p.Name
