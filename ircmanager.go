@@ -159,7 +159,7 @@ func (m *IRCManager) spawnBot(p Player) {
 		conn.SetMetadata("avatar", m.cfg.SkinBaseURL+"/"+p.Skin+".png")
 	}
 	if p.Effect != "" {
-		conn.SetMetadata("bot.effect", p.Effect)
+		conn.SetMetadata("h4ks.com/bot.effect", p.Effect)
 	}
 
 	actualNick := conn.Nick()
@@ -244,7 +244,7 @@ func (m *IRCManager) Sync(players []Player) {
 				bot.Player.Skin = p.Skin
 			}
 			if bot.Player.Effect != p.Effect && p.Effect != "" {
-				bot.Conn.SetMetadata("bot.effect", p.Effect)
+				bot.Conn.SetMetadata("h4ks.com/bot.effect", p.Effect)
 				bot.Player.Effect = p.Effect
 			}
 		}

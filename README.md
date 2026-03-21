@@ -24,7 +24,7 @@ When `draft/metadata-2` is negotiated, each player bot sets:
 | `display-name` | Player's in-game name | `Alice` |
 | `avatar` | Skin image URL | `http://api.example.com/skins/g.png` |
 | `color` | Cell color as hex | `#C896FA` |
-| `bot.effect` | Visual effect ID | `neon`, `blackhole` |
+| `h4ks.com/bot.effect` | Visual effect ID | `neon`, `blackhole` |
 
 ## Quick start
 
