@@ -1,0 +1,21 @@
+services:
+  bridge:
+    build: .
+    restart: unless-stopped
+    environment:
+      - CHAT_BRIDGE_TOKEN=${CHAT_BRIDGE_TOKEN}
+      - GAME_API_URL=${GAME_API_URL:-http://host.docker.internal:3002}
+      - IRC_SERVER=${IRC_SERVER:-irc.h4ks.com}
+      - IRC_PORT=${IRC_PORT:-6697}
+      - IRC_TLS=${IRC_TLS:-true}
+      - IRC_CHANNEL=${IRC_CHANNEL:-#h4kmally}
+      - IRC_RELAY_NICK=${IRC_RELAY_NICK:-sigmally}
+      - WEBHOOK_ADDR=${WEBHOOK_ADDR:-:8080}
+      - POLL_INTERVAL_SEC=${POLL_INTERVAL_SEC:-5}
+      - INCLUDE_GAME_BOTS=${INCLUDE_GAME_BOTS:-false}
+      - SKIN_BASE_URL=${SKIN_BASE_URL:-}
+      - SPAWN_DELAY_SEC=${SPAWN_DELAY_SEC:-2}
+    ports:
+      - "${WEBHOOK_PORT:-8080}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
