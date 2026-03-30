@@ -33,8 +33,6 @@ type IRCManager struct {
 	stopCh     chan struct{}
 }
 
-
-
 // NewIRCManager creates a new bot manager.
 func NewIRCManager(cfg *Config) *IRCManager {
 	return &IRCManager{
